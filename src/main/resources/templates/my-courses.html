@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>LearnHub - My Courses</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #fafafa; }
+        
+        .course-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background-color: white;
+        }
+        .course-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .course-card img { border-radius: 12px 12px 0 0; height: 180px; object-fit: cover; }
+        .card-body-custom { padding: 20px; }
+        .badge-category { background-color: #f8f9fa; color: #495057; border: 1px solid #dee2e6; }
+        .course-title { font-weight: 700; font-size: 1.15rem; color: #212529; min-height: 55px; }
+        .course-lecturer { color: #6c757d; font-size: 0.9rem; margin-bottom: 15px; }
+        .course-stats { font-size: 0.85rem; color: #495057; display: flex; align-items: center; gap: 15px; margin-bottom: 20px;}
+        .course-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto;}
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white py-3 shadow-sm border-bottom">
+    <div class="container">
+        <a class="navbar-brand text-primary fw-bold fs-4" th:href="@{/}">
+            <i class="fas fa-book-open me-2"></i>LearnHub
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="d-flex ms-lg-3 my-3 my-lg-0 flex-grow-1 align-items-center" style="max-width:350px;">
+                <!-- Placeholder for balance, or keeping it empty to push right -->
+            </div>
+            
+            <ul class="navbar-nav ms-auto align-items-center mb-2 mb-lg-0 fw-semibold">
+                <li class="nav-item me-2" sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-dark rounded-3 px-4" th:href="@{/login}">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link text-dark fw-bold" th:href="@{/my-courses}">My Courses</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link text-dark" th:href="@{/admin/courses}">Manage Courses</a>
+                </li>
+                <li class="nav-item ms-3" sec:authorize="isAuthenticated()">
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle rounded-pill px-3 border" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i> <span sec:authentication="name">User</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item text-danger fw-bold" th:href="@{/logout}">Logout</a></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5 pb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark m-0">My Enrolled Courses</h3>
+        <span class="badge bg-primary rounded-pill px-3 py-2 fs-6" th:text="'Enrolled: ' + ${enrollments != null ? enrollments.size() : 0} + ' courses'">Total: 0</span>
+    </div>
+
+    <!-- Enrolled Courses Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" th:if="${enrollments != null and !enrollments.isEmpty()}">
+        <div class="col" th:each="enrollment : ${enrollments}">
+            <div class="card course-card h-100 d-flex flex-column">
+                <img th:src="${enrollment.course.image != null and !enrollment.course.image.isEmpty() ? enrollment.course.image : 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800'}" 
+                     class="card-img-top" alt="Course Image">
+                     
+                <div class="card-body card-body-custom d-flex flex-column flex-grow-1">
+                    <div class="mb-3">
+                        <span class="badge badge-category me-2">Enrolled</span>
+                        <span class="badge badge-category" th:text="${enrollment.course.category != null ? enrollment.course.category.name : 'General'}">Category</span>
+                    </div>
+                    
+                    <h5 class="course-title" th:text="${enrollment.course.name}">Course Name</h5>
+                    
+                    <div class="course-lecturer" th:text="'By ' + ${enrollment.course.lecturer}">By Lecturer Name</div>
+                    
+                    <div class="course-stats">
+                        <span><i class="fas fa-calendar-check me-1"></i> Enrolled on: <span th:text="${#temporals.format(enrollment.enrollDate, 'dd/MM/yyyy HH:mm')}">Date</span></span>
+                    </div>
+                    
+                    <!-- Footer aligned to bottom -->
+                    <div class="course-footer mt-auto pt-3 border-top">
+                        <div class="fw-bold fs-5 text-dark" th:text="${enrollment.course.credits} + ' Credits'">3 Credits</div>
+                        <a href="#" class="btn btn-outline-dark fw-bold rounded-3 px-4 py-2">View Course</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div th:if="${enrollments == null or enrollments.isEmpty()}" class="text-center py-5 mt-4">
+        <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+        <h4 class="text-muted">You haven't enrolled in any courses yet.</h4>
+        <p class="text-muted">Discover thousands of courses from expert instructors and start learning today.</p>
+        <a th:href="@{/}" class="btn btn-dark fw-bold rounded-3 px-4 py-2 mt-3">Browse Courses</a>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
